@@ -8,6 +8,7 @@ import {
   UserOutlined,
   BellFilled,
   FieldTimeOutlined,
+  IdcardOutlined,
   GiftOutlined,
   DollarCircleOutlined,
   FileDoneOutlined,
@@ -44,7 +45,7 @@ function Header({ user }) {
             group,
             cabang: parsedUser.alias || "",
           }),
-        }
+        },
       );
 
       const result = await response.json();
@@ -76,7 +77,7 @@ function Header({ user }) {
             cabang: parsedUser.alias || "",
             username: parsedUser.username || "",
           }),
-        }
+        },
       );
 
       const result = await response.json();
@@ -101,51 +102,50 @@ function Header({ user }) {
   const allowedGroups = ["Super Admin", "Online Absen Check"];
 
   const isAllowedGroup = allowedGroups.some((g) =>
-    user?.group_name?.includes(g)
+    user?.group_name?.includes(g),
   );
 
   const dropdownItems = [
-
     ...(isAllowedGroup
       ? [
-        {
-          key: "notif-header",
-          disabled: true,
-          label: (
-            <div className="font-bold text-blue-500 border-b pb-1">
-              Notifikasi Absen
-            </div>
-          ),
-        },
-
-        ...(hasNotifs
-          ? notif.map((row, index) => ({
-            key: `notif-${index}`,
+          {
+            key: "notif-header",
+            disabled: true,
             label: (
-              <Link
-                href={row.link || "#"}
-                className="block font-semibold px-2 py-1 hover:bg-neutral-100 rounded-md"
-              >
-                {row.notif} ({row.jumlah} {row.satuan})
-              </Link>
+              <div className="font-bold text-blue-500 border-b pb-1">
+                Notifikasi Absen
+              </div>
             ),
-          }))
-          : [
-            {
-              key: "notif-empty",
-              disabled: true,
-              label: (
-                <div className="text-center text-gray-400 py-2">
-                  Tidak ada notif absen
-                </div>
-              ),
-            },
-          ]),
+          },
 
-        {
-          type: "divider",
-        },
-      ]
+          ...(hasNotifs
+            ? notif.map((row, index) => ({
+                key: `notif-${index}`,
+                label: (
+                  <Link
+                    href={row.link || "#"}
+                    className="block font-semibold px-2 py-1 hover:bg-neutral-100 rounded-md"
+                  >
+                    {row.notif} ({row.jumlah} {row.satuan})
+                  </Link>
+                ),
+              }))
+            : [
+                {
+                  key: "notif-empty",
+                  disabled: true,
+                  label: (
+                    <div className="text-center text-gray-400 py-2">
+                      Tidak ada notif absen
+                    </div>
+                  ),
+                },
+              ]),
+
+          {
+            type: "divider",
+          },
+        ]
       : []),
 
     {
@@ -160,27 +160,27 @@ function Header({ user }) {
 
     ...(hasNotifsTiket
       ? notifTiket.map((row, index) => ({
-        key: `tiket-${index}`,
-        label: (
-          <Link
-            href={row.link || "#"}
-            className="block font-semibold px-2 py-1 hover:bg-neutral-100 rounded-md"
-          >
-            {row.notif} ({row.jumlah} {row.satuan})
-          </Link>
-        ),
-      }))
-      : [
-        {
-          key: "tiket-empty",
-          disabled: true,
+          key: `tiket-${index}`,
           label: (
-            <div className="text-center text-gray-400 py-2">
-              Tidak ada notif tiket
-            </div>
+            <Link
+              href={row.link || "#"}
+              className="block font-semibold px-2 py-1 hover:bg-neutral-100 rounded-md"
+            >
+              {row.notif} ({row.jumlah} {row.satuan})
+            </Link>
           ),
-        },
-      ]),
+        }))
+      : [
+          {
+            key: "tiket-empty",
+            disabled: true,
+            label: (
+              <div className="text-center text-gray-400 py-2">
+                Tidak ada notif tiket
+              </div>
+            ),
+          },
+        ]),
   ];
 
   useEffect(() => {
@@ -310,7 +310,7 @@ export default function MainPage() {
             nik: parsedUser.nik,
             tanggal: today,
           }),
-        }
+        },
       );
 
       const result = await response.json();
@@ -326,7 +326,7 @@ export default function MainPage() {
 
     if (storedUser) {
       const match = userEmailList.find(
-        (item) => item.email === storedUser.username
+        (item) => item.email === storedUser.username,
       );
 
       setUser({
@@ -339,12 +339,20 @@ export default function MainPage() {
   }, []);
 
   const baseMenus = [
+    // {
+    //   name: "Buletin",
+    //   icon: <NewsIcon />,
+    //   disable: true,
+    //   visible: false,
+    //   link: "/bulletin",
+    // },
     {
-      name: "Buletin",
-      icon: <NewsIcon />,
-      disable: true,
+      name: "ID Card",
+      icon: <IdcardOutlined />,
+      disable: false,
       visible: false,
-      link: "/bulletin",
+      link: `https://idcard.radiance.id/pdf/d/${user?.unique_id}`,
+      external: true,
     },
     // {
     //   name: "Izin",
@@ -439,7 +447,10 @@ export default function MainPage() {
       }
 
       // Jika user Teknisi → aktifkan Perbaikan & Identifikasi
-      if (isTeknisi && ["Perbaikan", "Identifikasi", "Tiket"].includes(menu.name)) {
+      if (
+        isTeknisi &&
+        ["Perbaikan", "Identifikasi", "Tiket"].includes(menu.name)
+      ) {
         updatedMenu.visible = false;
         updatedMenu.disable = false;
       }
@@ -490,14 +501,16 @@ export default function MainPage() {
             .map((menu, index) => {
               const content = (
                 <div
-                  className={`flex flex-col items-center justify-center ${!menu.disable ? "cursor-pointer" : "cursor-not-allowed"
-                    }`}
+                  className={`flex flex-col items-center justify-center ${
+                    !menu.disable ? "cursor-pointer" : "cursor-not-allowed"
+                  }`}
                 >
                   <div
-                    className={`w-14 h-14 flex items-center justify-center rounded-full transition text-[18pt] bg-white ${!menu.disable
-                      ? "shadow-md hover:bg-blue-500 hover:text-white text-blue-500"
-                      : "text-neutral-300"
-                      }`}
+                    className={`w-14 h-14 flex items-center justify-center rounded-full transition text-[18pt] bg-white ${
+                      !menu.disable
+                        ? "shadow-md hover:bg-blue-500 hover:text-white text-blue-500"
+                        : "text-neutral-300"
+                    }`}
                   >
                     {menu.icon}
                   </div>
